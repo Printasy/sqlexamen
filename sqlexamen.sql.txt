@@ -1,0 +1,135 @@
+Vraag 1 :
+SELECT * 
+FROM staff;
+
+Vraag 2:
+SELECT c.city_id, c.city
+FROM city c;
+
+Vraag 3:
+SELECT * 
+FROM customer c
+WHERE c.active = 1;
+
+Vraag 4:
+SELECT * 
+FROM payment p 
+WHERE p.payment_date BETWEEN "2005-06-30" and "2005-08-01"  
+ORDER BY `p`.`payment_date` ASC
+
+Vraag 5:
+SELECT * 
+FROM rental r 
+ORDER BY r.rental_date DESC 
+LIMIT 15;
+Vraag 6:
+SELECT *
+FROM customer c 
+ORDER BY CONCAT(c.last_name," ",c.last_name)
+LIMIT 20;
+
+Vraag 7:
+INSERT INTO `language`(`name`, `last_update`) 
+VALUES 
+('Spanish',CURRENT_TIMESTAMP);
+
+Vraag 8:
+INSERT INTO `language`(`name`, `last_update`) 
+VALUES 
+('Portuguese',CURRENT_TIMESTAMP),
+('Swedish',CURRENT_TIMESTAMP);
+
+Vraag 9:
+SELECT CONCAT(c.first_name, " ", c.last_name), city.city
+FROM customer c
+LEFT JOIN address a ON c.address_id = a.address_id
+LEFT JOIN city ON a.city_id = city.city_id
+ORDER BY city.city, c.last_name; 
+
+Vraag 10: (NOG FOUT !)
+SELECT store_id, CONCAT(staff.first_name, " ", staff.last_name), a.address, a.address2
+FROM store
+LEFT JOIN staff ON store.manager_staff_id = staff.staff_id 
+LEFT JOIN address a ON store.address_id = address.address_id;
+
+Vraag 11:  (NOG FOUT!)
+SELECT s.store_id AS STORE, COUNT(r.rental_id) AS AANTAL_RENTALS
+FROM rental r 
+LEFT JOIN customer c ON r.customer_id = c.customer_id 
+LEFT JOIN store s ON c.store_id = c.store_id 
+WHERE YEAR(r.rental_date) = 2005
+GROUP BY s.store_id
+ORDER BY r.rental_id DESC;
+
+Vraag 12:
+SELECT CONCAT(c.first_name, " ", c.last_name) as CUSTOMER, SUM(p.amount) AS TOTALE_BETAALDE_BEDRAG
+FROM payment p 
+LEFT JOIN customer c ON p.customer_id = c.customer_id
+GROUP BY c.customer_id
+HAVING TOTALE_BETAALDE_BEDRAG > 100  
+ORDER BY `TOTALE_BETAALDE_BEDRAG` DESC
+
+Vraag 13:
+CREATE VIEW aantal_klanten_per_city
+AS
+
+SELECT city.city_id, city.city, COUNT(*)
+FROM city 
+LEFT JOIN address a ON city.city_id = a.city_id 
+LEFT JOIN customer c ON a.address_id = c.address_id 
+GROUP BY city.city_id  
+ORDER BY `COUNT(*)` DESC
+
+Vraag 14:
+
+DROP PROCEDURE IF EXISTS sp_aantal_films_per_klant;
+DELIMITER //
+
+CREATE PROCEDURE sp_aantal_films_per_klant(IN firstname VARCHAR(100), IN lastname VARCHAR(100), OUT aantal_films INT)
+BEGIN
+
+SELECT customer.first_name, customer.last_name, COUNT(rental.rental_id) INTO aantal_films 
+FROM customer
+JOIN rental ON rental.customer_id = customer.customer_id
+GROUP BY customer.customer_id
+HAVING customer.last_name = lastname & customer.firstname = firstname;
+
+END //
+DELIMITER ;
+
+ 
+Vraag 15:
+CREATE DATABASE IF NOT EXISTS sql_examen  
+CHARACTER SET utf8mb4 
+COLLATE utf8mb4_unicode_ci; 
+USE sql_examen;  
+
+CREATE TABLE developer (
+    developer_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE
+    ) ENGINE=InnoDB;
+
+CREATE TABLE project (
+    project_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL
+    ) ENGINE=InnoDB;
+
+CREATE TABLE project_developer (
+    developer_id INT UNSIGNED,
+    project_id INT UNSIGNED,
+    role VARCHAR(50) NOT NULL,
+    PRIMARY KEY (developer_id, project_id),
+    
+    FOREIGN KEY (developer_id)
+    REFERENCES developer(developer_id)
+    ON UPDATE RESTRICT
+    ON DELETE RESTRICT,
+
+    FOREIGN KEY (project_id)
+    REFERENCES project(project_id)
+    ON UPDATE RESTRICT
+    ON DELETE RESTRICT
+    ) ENGINE=InnoDB;
+
